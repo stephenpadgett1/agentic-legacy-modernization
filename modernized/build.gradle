@@ -1,0 +1,6 @@
+// The modernized module targets Java 17: java.time, BigDecimal money,
+// sealed/enum convention types, immutable strategy classes, zero dependencies.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.compilerArgs.add('-Xlint:all')
+}
