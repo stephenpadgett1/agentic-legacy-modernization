@@ -1,0 +1,26 @@
+// Root build: shared configuration for every module.
+// Java toolchain pinned to 21 so a clone reproduces the exact JVM used for the
+// committed golden-master. Individual modules override the *bytecode target*
+// (legacy compiles to Java 8 to keep the "old code" claim literal; modernized
+// targets Java 17).
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging {
+            events 'passed', 'skipped', 'failed'
+            exceptionFormat 'full'
+        }
+    }
+}

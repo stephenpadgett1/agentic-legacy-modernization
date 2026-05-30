@@ -1,0 +1,13 @@
+// Auto-provisions the Java 21 toolchain if the reviewer doesn't have it,
+// so `./gradlew test` works on a fresh clone with only a JVM to bootstrap.
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'agentic-legacy-modernization'
+
+// Three modules tell the whole story:
+//   :legacy      – the original crufty god-method (the artifact we must not break)
+//   :modernized  – the LLM-refactored strategy-class version
+//   :tests       – characterization + property + unit suites, depending on BOTH
+include 'legacy', 'modernized', 'tests'
