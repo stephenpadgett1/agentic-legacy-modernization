@@ -1,0 +1,12 @@
+{
+  "step": 4,
+  "model": "claude-opus-4-8",
+  "response_summary": "Introduced immutable BondTerms, AccrualPeriod, and AccrualResult records; moved the engine onto java.time.LocalDate and off java.util.Date/Calendar and the public mutable fields.",
+  "rationale": "LocalDate is 1-based on months and has no DST ambiguity for calendar-day math, killing the Calendar.MONTH 0-based footgun. Results are returned, not stashed in shared static fields.",
+  "gate": {
+    "command": "./gradlew test --tests '*Characterization*'",
+    "result": "green",
+    "tests_passed": 514,
+    "tests_failed": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "step": 6,
+  "model": "claude-opus-4-8",
+  "response_summary": "Added the DayCountConvention enum binding each convention to its strategy, with strict fromCode/fromLegacyCode that throw UnknownConventionException; deleted the legacy silent-fallback default branch (and the latent missing-guard 30/360 clone that lived in it).",
+  "rationale": "Fail fast beats guessing. Keeping legacyCode() preserves read-compatibility with the integer codes persisted in the legacy trade DB.",
+  "gate": {
+    "command": "./gradlew test --tests '*Characterization*'",
+    "result": "green",
+    "tests_passed": 514,
+    "tests_failed": 0
+  }
+}

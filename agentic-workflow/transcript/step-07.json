@@ -1,0 +1,17 @@
+{
+  "step": 7,
+  "model": "claude-opus-4-8",
+  "response_summary": "Implemented ACT/ACT-ISDA correctly (split at each Jan 1, weight each fragment by its own year's length via Year.length()), fixing the legacy start-year-only denominator bug. The characterization suite flagged 44 ACT/ACT rows as divergent; each was reviewed and recorded in approved-deltas.csv with a justification.",
+  "rationale": "A behavior-preserving refactor must never silently change a number. This is a real bug fix, so it changes behavior — handled through governance, not smuggled in: the 44 divergences are an allow-listed, individually-reviewed set, and the suite rejects any divergence not on the list (proven by the empty-allowlist run in MODEL_TRUST_REPORT.md, which goes 44 red).",
+  "model_error": {
+    "what": "The correct ACT/ACT fix changed 44 golden-master rows (every year-boundary straddle) versus the frozen legacy snapshot.",
+    "caught_by": "GoldenMasterCharacterizationTest flagged all 44 as unsanctioned divergences (a refactor must not change behavior).",
+    "resolution": "Reviewed each divergence, confirmed it is the leap-year boundary fix, and recorded it in approved-deltas.csv (legacy value, corrected value, justification). The change now ships as reviewed, not silent; the suite is green with exactly these 44 sanctioned deltas."
+  },
+  "gate": {
+    "command": "./gradlew test",
+    "result": "green",
+    "tests_passed": 552,
+    "tests_failed": 0
+  }
+}

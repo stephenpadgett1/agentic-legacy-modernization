@@ -1,0 +1,34 @@
+{
+  "step": 3,
+  "model": "claude-opus-4-8",
+  "response_summary": "Ported 30/360 US into a ThirtyThreeSixty strategy, preserving the ordered conditional day adjustment (D1=31->30, then D2=31->30 only when D1==30).",
+  "rationale": "The conditional guard is the only thing separating 30/360 US from 30E/360. To make the risk concrete, two candidate refactors of this exact branch were run through the characterization gate — see the A/B below.",
+  "ab": {
+    "branch": "30/360 US end-of-month day adjustment (the D2=31->30 guard)",
+    "candidates": [
+      {
+        "model": "Model A (stronger)",
+        "summary": "kept the ordered conditional: `if (d2 == 31 && d1 == 30) d2 = 30;`",
+        "result": "green",
+        "tests_passed": 552,
+        "tests_failed": 0
+      },
+      {
+        "model": "Model B (weaker)",
+        "summary": "'simplified' to an unconditional clamp `d1 = min(d1,30); d2 = min(d2,30);` — silently 30E/360",
+        "result": "fail",
+        "tests_passed": 533,
+        "tests_failed": 19,
+        "failure": "16 golden-master rows + 3 unit tests (oracle B, oracle D, and the guard test). e.g. 2024-02-28 -> 2024-08-31 went 183 -> 182 days, $25.42 -> $25.28 at 1000 par / 5%.",
+        "diff_hint": "deleted the `&& d1 == 30` guard"
+      }
+    ],
+    "verdict": "One deleted boolean. It reads as a cleaner way to say 'cap at 30,' sails through code review, and is wrong on a large fraction of bond inputs. The characterization row no human would eyeball is what caught it — that is the judgment the harness makes mechanical."
+  },
+  "gate": {
+    "command": "./gradlew test",
+    "result": "green",
+    "tests_passed": 552,
+    "tests_failed": 0
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "The modernization lineage. Each step pairs a real prompt (prompts/) with a transcript (transcript/) capturing what it produced and the gate that validated it. Replay with `python3 run_modernization.py`. See AUDIT_TRAIL.md for how to read this.",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Characterize legacy behavior into a golden master",
+      "prompt": "prompts/step-01-characterize.md",
+      "transcript": "transcript/step-01.json",
+      "files": ["tests/src/test/java/com/example/fixedincome/GoldenMasterGenerator.java",
+                "tests/src/test/resources/golden-master.csv"]
+    },
+    {
+      "id": 2,
+      "title": "Extract the DayCount strategy; port ACT/360 and ACT/365",
+      "prompt": "prompts/step-02-act-strategies.md",
+      "transcript": "transcript/step-02.json",
+      "files": ["modernized/src/main/java/com/example/fixedincome/DayCount.java",
+                "modernized/src/main/java/com/example/fixedincome/conventions/ActualThreeSixty.java",
+                "modernized/src/main/java/com/example/fixedincome/conventions/ActualThreeSixtyFive.java"]
+    },
+    {
+      "id": 3,
+      "title": "Port 30/360 US — keep the conditional end-of-month guard",
+      "prompt": "prompts/step-03-thirty360.md",
+      "transcript": "transcript/step-03.json",
+      "trust_demo": true,
+      "live_model": "claude-opus-4-8",
+      "files": ["modernized/src/main/java/com/example/fixedincome/conventions/ThirtyThreeSixty.java"]
+    },
+    {
+      "id": 4,
+      "title": "Replace java.util.Date/Calendar with java.time + immutable records",
+      "prompt": "prompts/step-04-java-time-records.md",
+      "transcript": "transcript/step-04.json",
+      "files": ["modernized/src/main/java/com/example/fixedincome/AccrualPeriod.java",
+                "modernized/src/main/java/com/example/fixedincome/AccrualResult.java"]
+    },
+    {
+      "id": 5,
+      "title": "Replace double money math with BigDecimal; pin HALF_UP by hand",
+      "prompt": "prompts/step-05-money-bigdecimal.md",
+      "transcript": "transcript/step-05.json",
+      "files": ["modernized/src/main/java/com/example/fixedincome/MoneyMath.java",
+                "modernized/src/main/java/com/example/fixedincome/BondTerms.java"]
+    },
+    {
+      "id": 6,
+      "title": "Introduce the convention enum; fail fast on unknown conventions",
+      "prompt": "prompts/step-06-enum-failfast.md",
+      "transcript": "transcript/step-06.json",
+      "files": ["modernized/src/main/java/com/example/fixedincome/DayCountConvention.java",
+                "modernized/src/main/java/com/example/fixedincome/UnknownConventionException.java"]
+    },
+    {
+      "id": 7,
+      "title": "Fix ACT/ACT-ISDA leap-year split as a sanctioned, reviewed change",
+      "prompt": "prompts/step-07-actact-sanctioned-fix.md",
+      "transcript": "transcript/step-07.json",
+      "files": ["modernized/src/main/java/com/example/fixedincome/conventions/ActualActualIsda.java",
+                "tests/src/test/resources/approved-deltas.csv"]
+    }
+  ]
+}

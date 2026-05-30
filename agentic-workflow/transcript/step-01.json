@@ -1,0 +1,12 @@
+{
+  "step": 1,
+  "model": "claude-opus-4-8",
+  "response_summary": "Wrote GoldenMasterGenerator; snapshotted 512 legacy outputs (4 conventions x 2 faces x 2 rates x 32 curated date pairs) to golden-master.csv with day count, year fraction, and cents-rounded accrued interest.",
+  "rationale": "Characterize before refactoring. Pinned the JVM default timezone to UTC and built every Date at UTC midnight so the legacy millis/86400000 day math is exact and the snapshot is reproducible on any machine.",
+  "gate": {
+    "command": "./gradlew generateGoldenMaster",
+    "result": "green",
+    "tests_passed": 512,
+    "tests_failed": 0
+  }
+}

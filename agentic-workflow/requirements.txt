@@ -1,0 +1,6 @@
+# The default `--replay`, `--verify`, and `--trust-demo` modes are stdlib-only:
+#   python3 run_modernization.py
+# needs nothing installed.
+#
+# Only `--live` (re-run a step against a real model) needs the Anthropic SDK:
+anthropic>=0.40.0

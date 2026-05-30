@@ -1,0 +1,12 @@
+{
+  "step": 5,
+  "model": "claude-opus-4-8",
+  "response_summary": "Replaced raw-double money math with BigDecimal centralized in MoneyMath.roundMoney; BondTerms.of constructs values via BigDecimal.valueOf, and the rounding mode is pinned to HALF_UP to match the legacy Math.round contract.",
+  "rationale": "Two traps live here: new BigDecimal(double) captures binary-float noise, and HALF_EVEN (the 'correct' finance default an LLM reaches for) would silently change half-cent roundings versus legacy. Both are pinned by hand; see MODEL_TRUST_REPORT.md for the injected-bug runs that validate the guards.",
+  "gate": {
+    "command": "./gradlew test --tests '*Characterization*'",
+    "result": "green",
+    "tests_passed": 514,
+    "tests_failed": 0
+  }
+}
