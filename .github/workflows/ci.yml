@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Run all test tiers (characterization + property + unit)
+        run: ./gradlew test --no-daemon
+
+      - name: Verify the golden master is in sync with the legacy code
+        # Regenerate from legacy and fail if the committed contract drifted.
+        run: |
+          ./gradlew generateGoldenMaster --no-daemon
+          git diff --exit-code -- tests/src/test/resources/golden-master.csv
+
+      - name: Verify the modernization lineage integrity
+        run: python3 agentic-workflow/run_modernization.py --verify
+
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: tests/build/reports/tests/test
+          if-no-files-found: ignore
