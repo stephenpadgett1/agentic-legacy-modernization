@@ -104,7 +104,7 @@ reach `main` as an unreviewed behavior change.
 
 ---
 
-## Where I did *not* let the LLM decide
+## Where the LLM was not given the decision
 
 A few decisions were pinned by hand because the "obviously better" modern choice
 would have silently changed the money:
@@ -116,7 +116,7 @@ would have silently changed the money:
   ([`MoneyMath`](modernized/src/main/java/com/example/fixedincome/MoneyMath.java));
   any move to HALF_EVEN is a separate, sanctioned change — not a refactor.
 - **ACT/365 denominator stays 365 in leap years**, by definition of *Fixed* — see bug #2.
-- **The latent ACT/ACT bug was not "fixed while I was in there."** It was preserved
+- **The latent ACT/ACT bug was not fixed opportunistically.** It was preserved
   through the refactor, then fixed as its own reviewed, allow-listed change (#4).
 - **Unknown conventions throw** instead of falling back to a default branch — the
   legacy silent fallback is exactly how a buggy code path stays alive for years.

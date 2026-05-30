@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/stephenpadgett1/agentic-legacy-modernization/actions/workflows/ci.yml/badge.svg)](https://github.com/stephenpadgett1/agentic-legacy-modernization/actions/workflows/ci.yml)
 
-An LLM was the **primary developer** that modernized a gnarly, money-critical
+An LLM was the **primary developer** that modernized a complex, money-critical
 legacy Java module — a bond **accrued-interest / day-count calculator** (30/360,
 ACT/360, ACT/365, ACT/ACT-ISDA). The interesting part isn't the refactor. It's the
 **safety net that proves behavioral equivalence** and the **discipline that
@@ -51,8 +51,7 @@ compiles, it passes code review, and it is wrong on a huge class of bonds:
 `2024-02-28 → 2024-08-31` goes **183 → 182 days**, accrued **$25.42 → $25.28** at
 1000 par / 5% — one day of interest per coupon. A human reviewer won't reliably
 catch it. **One golden-master row does, every time:** the change fails 19 tests
-instantly. That is the whole thesis — the harness turns "can I trust this model
-output?" into a test result. Three more caught bugs (incl. one the golden master
+instantly. That is the whole thesis — the harness turns "can this model output be trusted?" into a test result. Three more caught bugs (incl. one the golden master
 *missed*, and why) are in [`MODEL_TRUST_REPORT.md`](MODEL_TRUST_REPORT.md).
 
 ## Before / after
@@ -94,7 +93,7 @@ public BigDecimal yearFraction(LocalDate start, LocalDate end) {
 }
 ```
 
-## Where I did *not* let the LLM decide
+## Where the LLM was not given the decision
 
 The money-rounding mode is pinned to **HALF_UP by hand**, in one place
 ([`MoneyMath`](modernized/src/main/java/com/example/fixedincome/MoneyMath.java)).
