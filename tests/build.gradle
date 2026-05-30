@@ -1,0 +1,49 @@
+// The test module depends on BOTH legacy and modernized so the characterization
+// suite can assert behavioral equivalence between them against a committed
+// golden-master. Property tests use jqwik; unit + characterization use JUnit 5.
+dependencies {
+    testImplementation project(':legacy')
+    testImplementation project(':modernized')
+
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'net.jqwik:jqwik:1.9.1'
+    testImplementation 'net.jqwik:jqwik-time:1.9.1'
+    testImplementation 'org.assertj:assertj-core:3.26.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+test {
+    useJUnitPlatform {
+        includeEngines 'junit-jupiter', 'jqwik'
+    }
+    // Surface the input-grid size the characterization suite proved equivalence
+    // across, so the README's "N inputs" line stays honest and reproducible.
+    systemProperty 'characterization.report', 'true'
+}
+
+// Convenience: regenerate the committed golden-master from the LEGACY code.
+// This is the snapshot the refactor must not break. Run intentionally; the
+// committed file is the contract.
+tasks.register('generateGoldenMaster', JavaExec) {
+    group = 'verification'
+    description = 'Regenerate tests/src/test/resources/golden-master.csv from the legacy module'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.fixedincome.GoldenMasterGenerator'
+    args "${projectDir}/src/test/resources/golden-master.csv"
+}
+
+// One-off helper used while authoring the sanctioned-delta allowlist: prints
+// every row where the modernized engine diverges from the legacy golden-master,
+// so each divergence can be reviewed before it is added to approved-deltas.csv.
+tasks.register('proposeDeltas', JavaExec) {
+    group = 'verification'
+    description = 'List modernized-vs-legacy divergences for review'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.fixedincome.DeltaProposer'
+    args "${projectDir}/src/test/resources/golden-master.csv"
+}
