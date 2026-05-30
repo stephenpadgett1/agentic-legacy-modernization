@@ -1,0 +1,10 @@
+// The legacy module is deliberately compiled to a Java 8 bytecode target.
+// It uses java.util.Date / Calendar and raw double money math on purpose —
+// these are the smells the modernization removes. Deprecation warnings here
+// are expected and intentional, so we don't fail the build on them.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    // Deprecation (Date/Calendar) and the "source 8 is obsolete" notice are both
+    // expected for legacy code; don't let them clutter the build output.
+    options.compilerArgs.addAll(['-Xlint:-deprecation', '-Xlint:-options'])
+}
